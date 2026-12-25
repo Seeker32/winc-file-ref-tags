@@ -4,6 +4,7 @@ mod link;
 mod locator;
 mod model;
 mod storage;
+mod tui;
 
 use jump::open_in_winc;
 use link::{LinkFormat, format_location_link, format_tag_link};
@@ -58,6 +59,7 @@ fn run() -> Result<(), String> {
         "delete" => cmd_delete(&parsed),
         "open-storage" => cmd_open_storage(&parsed),
         "storage-path" => cmd_storage_path(&parsed),
+        "tui" => cmd_tui(&parsed),
         other => Err(format!("unknown subcommand '{other}' (run with --help)")),
     }
 }
@@ -640,6 +642,19 @@ fn cmd_storage_path(flags: &Flags) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_tui(flags: &Flags) -> Result<(), String> {
+    let ws = flags.workspace();
+    let mode = flags.storage_mode()?;
+    let format = LinkFormat::from_str(flags.get("format").unwrap_or("path-line"))?;
+    let winc_bin = flags.get("winc-bin").map(ToString::to_string);
+    tui::run_tui(tui::TuiConfig {
+        workspace: ws,
+        storage_mode: mode,
+        link_format: format,
+        winc_bin,
+    })
+}
+
 fn print_help() {
     println!(
         "\
@@ -661,6 +676,7 @@ Subcommands:
   delete         --workspace DIR --id ID
   open-storage   --workspace DIR [--storage workspace|local] [--winc-bin PATH] [--dry-run]
   storage-path   --workspace DIR [--storage workspace|local]
+  tui            --workspace DIR [--storage workspace|local] [--format path-line|markdown|winc-uri|snippet] [--winc-bin PATH]
 ",
         env!("CARGO_PKG_VERSION")
     );
