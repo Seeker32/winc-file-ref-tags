@@ -1,0 +1,4 @@
+/core/target/
+/dist/
+/plugin/bin/
+.DS_Store

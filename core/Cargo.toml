@@ -1,0 +1,16 @@
+[package]
+name = "winc-file-ref-tags"
+version = "0.1.0"
+edition = "2024"
+description = "Core CLI engine for the Winc File Ref Tags plugin"
+license = "MIT"
+
+[[bin]]
+name = "winc-file-ref-tags"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

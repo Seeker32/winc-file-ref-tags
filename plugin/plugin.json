@@ -1,0 +1,479 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "local.file-ref-tags",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.1.0",
+  "license": "MIT",
+  "winc": ">=0.3.1030",
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/bin/winc-file-ref-tags"
+    }
+  ],
+  "problemPatterns": {
+    "refTag": {
+      "regexp": "^(.+?):(\\d+):(\\d+)-(\\d+):(\\d+):\\s*(info|warning|error):\\s*(.+)$",
+      "file": 1,
+      "line": 2,
+      "column": 3,
+      "endLine": 4,
+      "endColumn": 5,
+      "severity": 6,
+      "message": 7
+    }
+  },
+  "contributes": {
+    "settings": [
+      {
+        "key": "storageMode",
+        "title": "%setting.storageMode.title%",
+        "description": "%setting.storageMode.description%",
+        "type": "choice",
+        "default": "workspace",
+        "options": ["workspace", "local"],
+        "optionLabels": [
+          "%setting.storageMode.workspace%",
+          "%setting.storageMode.local%"
+        ]
+      },
+      {
+        "key": "defaultLinkFormat",
+        "title": "%setting.defaultLinkFormat.title%",
+        "description": "%setting.defaultLinkFormat.description%",
+        "type": "choice",
+        "default": "path-line",
+        "options": ["path-line", "markdown", "winc-uri", "snippet"],
+        "optionLabels": [
+          "%setting.defaultLinkFormat.pathLine%",
+          "%setting.defaultLinkFormat.markdown%",
+          "%setting.defaultLinkFormat.wincUri%",
+          "%setting.defaultLinkFormat.snippet%"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "key": "selectedTag",
+        "title": "%input.selectedTag.title%",
+        "description": "%input.selectedTag.description%",
+        "type": "choice",
+        "remember": false,
+        "discover": {
+          "command": {
+            "command": "${plugin:dir}/bin/winc-file-ref-tags",
+            "args": [
+              "list-choices",
+              "--workspace",
+              "${project:root}",
+              "--storage",
+              "${setting:storageMode}"
+            ],
+            "shell": false
+          }
+        }
+      },
+      {
+        "key": "tagTitle",
+        "title": "%input.tagTitle.title%",
+        "description": "%input.tagTitle.description%",
+        "type": "text",
+        "required": false,
+        "remember": false,
+        "placeholder": "%input.tagTitle.placeholder%"
+      },
+      {
+        "key": "commentText",
+        "title": "%input.commentText.title%",
+        "type": "text",
+        "required": true,
+        "remember": false,
+        "placeholder": "%input.commentText.placeholder%"
+      }
+    ],
+    "commands": [
+      {
+        "id": "add-file",
+        "title": "%command.addFile%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "add-file",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--file",
+          "${file:path}",
+          "--title",
+          "${input:tagTitle}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "add-file-snippet",
+        "title": "%command.addFileSnippet%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "add-snippet",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--file",
+          "${file:path}",
+          "--start-line",
+          "${selection:startLine}",
+          "--start-col",
+          "${selection:startColumn}",
+          "--end-line",
+          "${selection:endLine}",
+          "--end-col",
+          "${selection:endColumn}",
+          "--title",
+          "${input:tagTitle}"
+        ],
+        "shell": false,
+        "in": "background",
+        "stdin": "selection",
+        "output": "notify"
+      },
+      {
+        "id": "add-global-snippet",
+        "title": "%command.addGlobalSnippet%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "add-global",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--file",
+          "${file:path}",
+          "--start-line",
+          "${selection:startLine}",
+          "--start-col",
+          "${selection:startColumn}",
+          "--end-line",
+          "${selection:endLine}",
+          "--end-col",
+          "${selection:endColumn}",
+          "--title",
+          "${input:tagTitle}"
+        ],
+        "shell": false,
+        "in": "background",
+        "stdin": "selection",
+        "output": "notify"
+      },
+      {
+        "id": "add-comment",
+        "title": "%command.addComment%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "add-comment",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--title",
+          "${input:commentText}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "jump-tag",
+        "title": "%command.jumpTag%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "jump",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "copy-link",
+        "title": "%command.copyLink%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "copy-link",
+          "--workspace",
+          "${project:root}",
+          "--file",
+          "${file:path}",
+          "--start-line",
+          "${selection:startLine}",
+          "--end-line",
+          "${selection:endLine}",
+          "--format",
+          "${setting:defaultLinkFormat}"
+        ],
+        "shell": false,
+        "in": "background",
+        "stdin": "selection",
+        "output": "clipboard"
+      },
+      {
+        "id": "copy-tag-link",
+        "title": "%command.copyTagLink%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "copy-tag-link",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}",
+          "--format",
+          "${setting:defaultLinkFormat}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "clipboard"
+      },
+      {
+        "id": "rename-tag",
+        "title": "%command.renameTag%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "rename",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}",
+          "--title",
+          "${input:tagTitle}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "move-up",
+        "title": "%command.moveUp%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "move",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}",
+          "--direction",
+          "up"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "move-down",
+        "title": "%command.moveDown%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "move",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}",
+          "--direction",
+          "down"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      },
+      {
+        "id": "delete-tag",
+        "title": "%command.deleteTag%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "delete",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--id",
+          "${input:selectedTag}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify",
+        "confirm": "%confirm.delete%"
+      },
+      {
+        "id": "list-problems",
+        "title": "%command.listProblems%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "list-problems",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}"
+        ],
+        "shell": false,
+        "in": "background",
+        "problemPattern": "refTag"
+      },
+      {
+        "id": "open-storage",
+        "title": "%command.openStorage%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "open-storage",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}"
+        ],
+        "shell": false,
+        "in": "background",
+        "output": "notify"
+      }
+    ],
+    "dialogs": [
+      {
+        "id": "manager",
+        "title": "%dialog.manager.title%",
+        "description": "%dialog.manager.description%",
+        "fields": ["selectedTag", "tagTitle"],
+        "footer": {
+          "left": {
+            "title": "%btn.showStorage%",
+            "command": "open-storage"
+          },
+          "right": [
+            { "title": "%btn.moveUp%", "command": "move-up" },
+            { "title": "%btn.moveDown%", "command": "move-down" },
+            { "title": "%btn.rename%", "command": "rename-tag" },
+            { "title": "%btn.delete%", "command": "delete-tag" },
+            { "title": "%btn.copyTagLink%", "command": "copy-tag-link" },
+            { "title": "%btn.jump%", "command": "jump-tag" }
+          ]
+        }
+      }
+    ],
+    "menus": [
+      {
+        "command": "add-file",
+        "where": ["file", "tab", "editor"],
+        "icon": "winc:file-code"
+      },
+      {
+        "command": "add-file-snippet",
+        "where": ["selection", "editor"],
+        "icon": "winc:tag"
+      },
+      {
+        "command": "add-global-snippet",
+        "where": ["selection"],
+        "icon": "winc:globe"
+      },
+      {
+        "command": "add-comment",
+        "where": ["editor", "project"],
+        "icon": "winc:document"
+      },
+      {
+        "command": "copy-link",
+        "where": ["selection", "editor", "file", "tab"],
+        "icon": "winc:link"
+      },
+      {
+        "command": "dialog:local.file-ref-tags.manager",
+        "where": ["editor", "project"],
+        "title": "%menu.manageTags%",
+        "icon": "winc:list"
+      },
+      {
+        "command": "list-problems",
+        "where": ["editor", "project"],
+        "icon": "winc:layers"
+      }
+    ],
+    "buttons": [
+      {
+        "command": "dialog:local.file-ref-tags.manager",
+        "where": "statusBar",
+        "title": "%button.statusBar%",
+        "icon": "winc:tag"
+      },
+      {
+        "command": "dialog:local.file-ref-tags.manager",
+        "where": "toolbar",
+        "title": "%button.manage%",
+        "icon": "winc:list"
+      },
+      {
+        "command": "add-file-snippet",
+        "where": "toolbar",
+        "title": "%button.addSnippet%",
+        "icon": "winc:tag"
+      },
+      {
+        "command": "list-problems",
+        "where": "toolbar",
+        "title": "%button.problems%",
+        "icon": "winc:layers"
+      },
+      {
+        "command": "copy-link",
+        "where": "toolbar",
+        "title": "%button.copyLink%",
+        "icon": "winc:link"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "cmd+shift+alt+c",
+        "command": "copy-link",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+c",
+        "command": "copy-link",
+        "platforms": ["linux", "windows"]
+      },
+      {
+        "key": "cmd+shift+alt+a",
+        "command": "add-file-snippet",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+a",
+        "command": "add-file-snippet",
+        "platforms": ["linux", "windows"]
+      },
+      {
+        "key": "cmd+shift+alt+t",
+        "command": "dialog:local.file-ref-tags.manager",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+t",
+        "command": "dialog:local.file-ref-tags.manager",
+        "platforms": ["linux", "windows"]
+      }
+    ]
+  }
+}
