@@ -18,9 +18,10 @@ winc plugin check "$PLUGIN_DIR"
 
 if [[ "${1:-}" == "--pack" ]]; then
   mkdir -p "$DIST_DIR"
-  echo "==> Packing plugin zip..."
-  winc plugin pack "$PLUGIN_DIR" -o "$DIST_DIR/local.file-ref-tags-0.1.0.zip"
-  ls -lh "$DIST_DIR/local.file-ref-tags-0.1.0.zip"
+  VERSION="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PLUGIN_DIR/plugin.json" | head -n1)"
+  echo "==> Packing plugin zip (v${VERSION})..."
+  winc plugin pack "$PLUGIN_DIR" -o "$DIST_DIR/local.file-ref-tags-${VERSION}.zip"
+  ls -lh "$DIST_DIR/local.file-ref-tags-${VERSION}.zip"
 fi
 
 echo "==> Done. Load in Winc via: Settings -> Plugins -> Add Plugin -> Load Development Plugin -> $PLUGIN_DIR"
