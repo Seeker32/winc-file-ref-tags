@@ -5,7 +5,7 @@
   "id": "local.file-ref-tags",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "winc": ">=0.3.1030",
   "permissions": [
@@ -349,6 +349,22 @@
         "shell": false,
         "in": "background",
         "output": "notify"
+      },
+      {
+        "id": "open-tui",
+        "title": "%command.openTui%",
+        "command": "${plugin:dir}/bin/winc-file-ref-tags",
+        "args": [
+          "tui",
+          "--workspace",
+          "${project:root}",
+          "--storage",
+          "${setting:storageMode}",
+          "--format",
+          "${setting:defaultLinkFormat}"
+        ],
+        "shell": false,
+        "in": "terminal"
       }
     ],
     "dialogs": [
@@ -356,11 +372,20 @@
         "id": "manager",
         "title": "%dialog.manager.title%",
         "description": "%dialog.manager.description%",
-        "fields": ["selectedTag", "tagTitle"],
+        "fields": [
+          "selectedTag",
+          "tagTitle",
+          {
+            "title": "%dialog.row.storage.title%",
+            "description": "%dialog.row.storage.description%",
+            "label": "%btn.showStorage%",
+            "command": "open-storage"
+          }
+        ],
         "footer": {
           "left": {
-            "title": "%btn.showStorage%",
-            "command": "open-storage"
+            "title": "%btn.openTui%",
+            "command": "open-tui"
           },
           "right": [
             { "title": "%btn.moveUp%", "command": "move-up" },
@@ -400,6 +425,11 @@
         "icon": "winc:link"
       },
       {
+        "command": "open-tui",
+        "where": ["editor", "project"],
+        "icon": "winc:terminal"
+      },
+      {
         "command": "dialog:local.file-ref-tags.manager",
         "where": ["editor", "project"],
         "title": "%menu.manageTags%",
@@ -417,6 +447,12 @@
         "where": "statusBar",
         "title": "%button.statusBar%",
         "icon": "winc:tag"
+      },
+      {
+        "command": "open-tui",
+        "where": "toolbar",
+        "title": "%button.openTui%",
+        "icon": "winc:terminal"
       },
       {
         "command": "dialog:local.file-ref-tags.manager",
@@ -472,6 +508,16 @@
       {
         "key": "ctrl+shift+alt+t",
         "command": "dialog:local.file-ref-tags.manager",
+        "platforms": ["linux", "windows"]
+      },
+      {
+        "key": "cmd+shift+alt+p",
+        "command": "open-tui",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+p",
+        "command": "open-tui",
         "platforms": ["linux", "windows"]
       }
     ]
