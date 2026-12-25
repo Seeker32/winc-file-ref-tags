@@ -169,7 +169,8 @@ impl TuiApp {
     }
 
     fn selected_tag(&self) -> Option<&RefTag> {
-        self.selected_tag_index().and_then(|i| self.store.tags.get(i))
+        self.selected_tag_index()
+            .and_then(|i| self.store.tags.get(i))
     }
 
     fn sync_selection(&mut self, preferred_id: Option<&str>) {
@@ -423,7 +424,11 @@ impl TuiApp {
             }
             self.preview_cache = None;
             self.sync_selection(None);
-            self.set_status(format!("Deleted [{}] {}", removed.kind.badge(), removed.title));
+            self.set_status(format!(
+                "Deleted [{}] {}",
+                removed.kind.badge(),
+                removed.title
+            ));
         }
     }
 
@@ -439,9 +444,11 @@ impl TuiApp {
                 effective.end_line = loc.end_line;
                 Some(loc.file_path.to_string_lossy().to_string())
             } else {
-                tag.relative_path
-                    .as_deref()
-                    .map(|r| resolve_workspace_file(&self.workspace, r).to_string_lossy().to_string())
+                tag.relative_path.as_deref().map(|r| {
+                    resolve_workspace_file(&self.workspace, r)
+                        .to_string_lossy()
+                        .to_string()
+                })
             }
         } else {
             None
@@ -686,7 +693,12 @@ impl TuiApp {
 
         match &self.mode {
             InputMode::EditTitle { buffer, .. } => {
-                render_input_modal(frame, area, "Rename Tag (Enter to save, Esc to cancel)", buffer);
+                render_input_modal(
+                    frame,
+                    area,
+                    "Rename Tag (Enter to save, Esc to cancel)",
+                    buffer,
+                );
             }
             InputMode::NewComment { buffer } => {
                 render_input_modal(
@@ -701,7 +713,10 @@ impl TuiApp {
                     frame,
                     area,
                     "Confirm Delete",
-                    &format!("Delete tag \"{}\"?\n\nPress [y] or [Enter] to confirm, [n] or [Esc] to cancel.", sanitize_single_line(title)),
+                    &format!(
+                        "Delete tag \"{}\"?\n\nPress [y] or [Enter] to confirm, [n] or [Esc] to cancel.",
+                        sanitize_single_line(title)
+                    ),
                 );
             }
             InputMode::Help => render_help_modal(frame, area),
@@ -863,19 +878,25 @@ impl TuiApp {
             .title(title)
             .borders(Borders::ALL)
             .border_style(Style::default().fg(Color::DarkGray));
-        let paragraph = Paragraph::new(lines).block(block).wrap(Wrap { trim: false });
+        let paragraph = Paragraph::new(lines)
+            .block(block)
+            .wrap(Wrap { trim: false });
         frame.render_widget(paragraph, area);
     }
 
     fn render_footer(&self, frame: &mut Frame, area: Rect) {
         let status_style = if self.status_is_error {
-            Style::default().fg(Color::LightRed).add_modifier(Modifier::BOLD)
+            Style::default()
+                .fg(Color::LightRed)
+                .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(Color::Green)
         };
         let hints = match self.mode {
             InputMode::Filter => "Type to filter  •  ↑/↓:Move  •  Enter:Apply  •  Esc:Clear",
-            _ => "Enter:Jump  /:Filter  J/K:Reorder  e:Rename  n:Note  y:Copy  d:Del  o:JSON  ?:Help  q:Quit",
+            _ => {
+                "Enter:Jump  /:Filter  J/K:Reorder  e:Rename  n:Note  y:Copy  d:Del  o:JSON  ?:Help  q:Quit"
+            }
         };
 
         let text = vec![
@@ -1047,7 +1068,9 @@ fn render_confirm_modal(frame: &mut Frame, area: Rect, title: &str, message: &st
         .title(format!(" {title} "))
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::LightRed));
-    let p = Paragraph::new(message).block(block).wrap(Wrap { trim: false });
+    let p = Paragraph::new(message)
+        .block(block)
+        .wrap(Wrap { trim: false });
     frame.render_widget(p, popup);
 }
 

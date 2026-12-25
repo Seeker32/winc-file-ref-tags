@@ -84,14 +84,21 @@ pub fn capture_context(
 }
 
 /// Extracts a snippet from `file_path` for lines `start_line..=end_line` (1-based) when stdin selection is empty.
-pub fn extract_lines_snippet(file_path: &Path, start_line: usize, end_line: usize) -> Option<String> {
+pub fn extract_lines_snippet(
+    file_path: &Path,
+    start_line: usize,
+    end_line: usize,
+) -> Option<String> {
     let content = fs::read_to_string(file_path).ok()?;
     let lines: Vec<&str> = content.lines().collect();
     if lines.is_empty() || start_line == 0 {
         return None;
     }
     let s = (start_line - 1).min(lines.len() - 1);
-    let e = end_line.max(start_line).saturating_sub(1).min(lines.len() - 1);
+    let e = end_line
+        .max(start_line)
+        .saturating_sub(1)
+        .min(lines.len() - 1);
     let joined = lines[s..=e].join("\n");
     if joined.trim().is_empty() {
         None
@@ -247,8 +254,8 @@ fn locate_global_snippet(workspace: &Path, tag: &RefTag) -> Result<LocatedTarget
                 let norm = normalize_newlines(&content);
                 let hits = find_all_exact(&norm, &normalized_snippet);
                 if let Some(hit) = hits.first() {
-                    let relocated =
-                        tag.start_line != Some(hit.start_line) || tag.end_line != Some(hit.end_line);
+                    let relocated = tag.start_line != Some(hit.start_line)
+                        || tag.end_line != Some(hit.end_line);
                     return Ok(LocatedTarget {
                         file_path: abs,
                         relative_path: rel.to_string(),
@@ -489,7 +496,13 @@ fn list_workspace_files(workspace: &Path) -> Vec<(PathBuf, String)> {
     // Prefer git ls-files when inside a Git repository to respect .gitignore accurately.
     if workspace.join(".git").exists() {
         if let Ok(output) = Command::new("git")
-            .args(["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+            .args([
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ])
             .current_dir(workspace)
             .output()
         {
@@ -549,7 +562,7 @@ fn walk_dir(root: &Path, dir: &Path, out: &mut Vec<(PathBuf, String)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{now_iso8601_utc};
+    use crate::model::now_iso8601_utc;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn make_temp_dir(name: &str) -> PathBuf {
@@ -648,8 +661,11 @@ fn login() {
     fn locates_global_snippet_across_workspace() {
         let ws = make_temp_dir("global");
         fs::create_dir_all(ws.join("src")).unwrap();
-        fs::write(ws.join("src/errors.rs"), "pub enum UniqueSentinelCode {\n    Timeout,\n}\n")
-            .unwrap();
+        fs::write(
+            ws.join("src/errors.rs"),
+            "pub enum UniqueSentinelCode {\n    Timeout,\n}\n",
+        )
+        .unwrap();
 
         let now = now_iso8601_utc();
         let tag = RefTag {

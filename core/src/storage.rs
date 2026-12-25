@@ -46,7 +46,9 @@ fn local_config_dir() -> Result<PathBuf, String> {
     }
     if let Ok(home) = std::env::var("HOME") {
         if !home.trim().is_empty() {
-            return Ok(PathBuf::from(home).join(".config").join("winc-file-ref-tags"));
+            return Ok(PathBuf::from(home)
+                .join(".config")
+                .join("winc-file-ref-tags"));
         }
     }
     if let Ok(appdata) = std::env::var("APPDATA") {

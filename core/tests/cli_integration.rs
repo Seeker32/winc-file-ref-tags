@@ -55,7 +55,11 @@ fn first_choice_id(ws: &Path, storage: &str, envs: &[(&str, &str)]) -> String {
         None,
         envs,
     );
-    assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let stdout = String::from_utf8_lossy(&out.stdout);
     stdout
         .lines()
@@ -97,7 +101,11 @@ pub fn verify_token(tok: &str) -> bool {
         None,
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("Added [File] Auth Entry"));
 
     // 2. Add File + Snippet via stdin (like Winc stdin: "selection")
@@ -122,7 +130,11 @@ pub fn verify_token(tok: &str) -> bool {
         Some("pub fn verify_token(tok: &str) -> bool {\n    !tok.is_empty()\n}"),
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 
     // 3. Add Global Snippet + Comment
     let out = run_cli(
@@ -136,7 +148,11 @@ pub fn verify_token(tok: &str) -> bool {
         Some("!tok.is_empty()"),
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 
     let out = run_cli(
         &[
@@ -149,7 +165,11 @@ pub fn verify_token(tok: &str) -> bool {
         None,
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 
     // 4. Verify list-choices has 4 items in order
     let out = run_cli(
@@ -201,9 +221,16 @@ pub fn verify_token(tok: &str) -> bool {
         None,
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains(":12-14"), "expected relocated range :12-14, got: {stdout}");
+    assert!(
+        stdout.contains(":12-14"),
+        "expected relocated range :12-14, got: {stdout}"
+    );
 
     // 7. Global snippet jump locates line 13
     let out = run_cli(
@@ -218,7 +245,11 @@ pub fn verify_token(tok: &str) -> bool {
         None,
         &[],
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains(":13"));
 
     // 8. list-problems outputs parseable lines for non-comment tags
@@ -325,8 +356,15 @@ fn local_storage_mode_isolates_from_workspace() {
         None,
         &envs,
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert!(!ws.join(".winc").exists(), "local mode must not touch .winc");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        !ws.join(".winc").exists(),
+        "local mode must not touch .winc"
+    );
 
     let out = run_cli(
         &[

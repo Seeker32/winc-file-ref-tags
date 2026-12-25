@@ -20,7 +20,11 @@ pub struct JsonError {
 
 impl fmt::Display for JsonError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "JSON parse error at byte {}: {}", self.offset, self.message)
+        write!(
+            f,
+            "JSON parse error at byte {}: {}",
+            self.offset, self.message
+        )
     }
 }
 
@@ -183,7 +187,9 @@ impl<'a> Parser<'a> {
 
     fn parse_value(&mut self) -> Result<JsonValue, JsonError> {
         self.skip_ws();
-        let b = self.peek().ok_or_else(|| self.err("unexpected end of input"))?;
+        let b = self
+            .peek()
+            .ok_or_else(|| self.err("unexpected end of input"))?;
         match b {
             b'n' => self.parse_literal(b"null", JsonValue::Null),
             b't' => self.parse_literal(b"true", JsonValue::Bool(true)),
@@ -247,10 +253,14 @@ impl<'a> Parser<'a> {
         let slice = std::str::from_utf8(&self.bytes[start..self.pos])
             .map_err(|_| self.err("invalid UTF-8 in number"))?;
         if is_float {
-            let f: f64 = slice.parse().map_err(|_| self.err("invalid float number"))?;
+            let f: f64 = slice
+                .parse()
+                .map_err(|_| self.err("invalid float number"))?;
             Ok(JsonValue::Number(f as i64))
         } else {
-            let n: i64 = slice.parse().map_err(|_| self.err("integer out of range"))?;
+            let n: i64 = slice
+                .parse()
+                .map_err(|_| self.err("integer out of range"))?;
             Ok(JsonValue::Number(n))
         }
     }
@@ -308,7 +318,10 @@ impl<'a> Parser<'a> {
                 _ => {
                     let rest = std::str::from_utf8(&self.bytes[self.pos..])
                         .map_err(|_| self.err("invalid UTF-8 in string"))?;
-                    let ch = rest.chars().next().ok_or_else(|| self.err("unexpected EOF"))?;
+                    let ch = rest
+                        .chars()
+                        .next()
+                        .ok_or_else(|| self.err("unexpected EOF"))?;
                     out.push(ch);
                     self.pos += ch.len_utf8();
                 }

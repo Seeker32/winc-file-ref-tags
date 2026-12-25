@@ -223,7 +223,10 @@ impl RefTag {
                 if self.title.is_empty() || self.title == preview {
                     format!("[{badge}] {preview}")
                 } else {
-                    format!("[{badge}] {} — {preview}", sanitize_single_line(&self.title))
+                    format!(
+                        "[{badge}] {} — {preview}",
+                        sanitize_single_line(&self.title)
+                    )
                 }
             }
             TagKind::File => {

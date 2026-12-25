@@ -9,7 +9,9 @@ mod tui;
 use jump::open_in_winc;
 use link::{LinkFormat, format_location_link, format_tag_link};
 use locator::{capture_context, extract_lines_snippet, locate_tag};
-use model::{RefTag, TagKind, generate_tag_id, now_iso8601_utc, sanitize_single_line, truncate_chars};
+use model::{
+    RefTag, TagKind, generate_tag_id, now_iso8601_utc, sanitize_single_line, truncate_chars,
+};
 use std::collections::HashMap;
 use std::env;
 use std::io::{self, IsTerminal, Read};
@@ -323,10 +325,7 @@ fn cmd_add_global(flags: &Flags) -> Result<(), String> {
 fn cmd_add_comment(flags: &Flags) -> Result<(), String> {
     let ws = flags.workspace();
     let mode = flags.storage_mode()?;
-    let title = flags
-        .require("title")?
-        .trim()
-        .to_string();
+    let title = flags.require("title")?.trim().to_string();
     if title.is_empty() {
         return Err("comment text cannot be empty".to_string());
     }
@@ -596,7 +595,11 @@ fn cmd_move(flags: &Flags) -> Result<(), String> {
             save_store(&store_path, &store)?;
             println!("Moved tag down to position {}", idx + 2);
         }
-        other => return Err(format!("invalid direction '{other}', expected 'up' or 'down'")),
+        other => {
+            return Err(format!(
+                "invalid direction '{other}', expected 'up' or 'down'"
+            ));
+        }
     }
     Ok(())
 }

@@ -151,19 +151,51 @@ mod tests {
         let p = "src/auth.rs";
         let abs = "/repo/src/auth.rs";
         assert_eq!(
-            format_location_link(p, Some(abs), Some(10), Some(15), Some("fn login()"), Some("Login"), LinkFormat::PathLine),
+            format_location_link(
+                p,
+                Some(abs),
+                Some(10),
+                Some(15),
+                Some("fn login()"),
+                Some("Login"),
+                LinkFormat::PathLine
+            ),
             "src/auth.rs:10-15"
         );
         assert_eq!(
-            format_location_link(p, Some(abs), Some(10), Some(15), None, Some("Login"), LinkFormat::Markdown),
+            format_location_link(
+                p,
+                Some(abs),
+                Some(10),
+                Some(15),
+                None,
+                Some("Login"),
+                LinkFormat::Markdown
+            ),
             "[Login (src/auth.rs:10-15)](src/auth.rs#L10-L15)"
         );
         assert_eq!(
-            format_location_link(p, Some(abs), Some(10), Some(10), Some("fn a()"), None, LinkFormat::WincUri),
+            format_location_link(
+                p,
+                Some(abs),
+                Some(10),
+                Some(10),
+                Some("fn a()"),
+                None,
+                LinkFormat::WincUri
+            ),
             "winc://file/repo/src/auth.rs:10?snippet=fn%20a%28%29"
         );
         assert_eq!(
-            format_location_link(p, Some(abs), Some(10), Some(12), Some("let x = 1;"), None, LinkFormat::Snippet),
+            format_location_link(
+                p,
+                Some(abs),
+                Some(10),
+                Some(12),
+                Some("let x = 1;"),
+                None,
+                LinkFormat::Snippet
+            ),
             "src/auth.rs:10-12  // let x = 1;"
         );
     }
