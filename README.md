@@ -1,8 +1,8 @@
 # Winc File Ref Tags
 
-Winc 0.4+ 编辑器的代码引用书签与防漂移精准跳转插件（对标 VS Code 的 [LiRenTech/file-ref-tags](https://github.com/LiRenTech/file-ref-tags)），支持原生侧边栏视图。
+Winc 0.4+ 编辑器的代码引用书签与防漂移精准跳转插件，支持原生侧边栏视图。
 
-设计文档见 [docs/proposal.md](docs/proposal.md)。
+感谢 [LiRenTech/file-ref-tags](https://github.com/LiRenTech/file-ref-tags)
 
 ## 构建与在 Winc 中加载
 
