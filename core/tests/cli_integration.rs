@@ -252,18 +252,7 @@ pub fn verify_token(tok: &str) -> bool {
     );
     assert!(String::from_utf8_lossy(&out.stdout).contains(":13"));
 
-    // 8. list-problems outputs parseable lines for non-comment tags
-    let out = run_cli(
-        &["list-problems", "--workspace", ws.to_str().unwrap()],
-        None,
-        &[],
-    );
-    assert!(out.status.success());
-    let problems = String::from_utf8_lossy(&out.stdout);
-    assert!(problems.contains("src/auth.rs:12:1-14:"));
-    assert!(problems.contains(": info: [Snippet] Verify Token"));
-
-    // 9. copy-link and copy-tag-link
+    // 8. copy-link and copy-tag-link
     let out = run_cli(
         &[
             "copy-link",

@@ -31,7 +31,6 @@
   "command.moveUp": "Ref Tags: Move Tag Up",
   "command.moveDown": "Ref Tags: Move Tag Down",
   "command.deleteTag": "Ref Tags: Delete Tag",
-  "command.listProblems": "Ref Tags: Sync to Problems Panel",
   "command.openStorage": "Ref Tags: Show Storage Location",
   "command.openTui": "Ref Tags: Open Panel (TUI)",
   "confirm.delete": "Delete the selected reference tag?",
@@ -57,6 +56,5 @@
   "button.openBoard": "Open Ref Tags Page",
   "button.openTui": "Terminal Panel",
   "button.addSnippet": "Add Ref",
-  "button.problems": "Tags → Problems",
   "button.copyLink": "Copy Ref Link"
 }

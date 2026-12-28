@@ -66,7 +66,6 @@ fn run() -> Result<(), String> {
         "add-global" => cmd_add_global(&parsed),
         "add-comment" => cmd_add_comment(&parsed),
         "list-choices" => cmd_list_choices(&parsed),
-        "list-problems" => cmd_list_problems(&parsed),
         "jump" => cmd_jump(&parsed),
         "copy-link" => cmd_copy_link(&parsed),
         "copy-tag-link" => cmd_copy_tag_link(&parsed),
@@ -381,61 +380,6 @@ fn cmd_list_choices(flags: &Flags) -> Result<(), String> {
     Ok(())
 }
 
-fn cmd_list_problems(flags: &Flags) -> Result<(), String> {
-    let ws = flags.workspace();
-    let mode = flags.storage_mode()?;
-    let store_path = resolve_storage_path(&ws, mode)?;
-    let store = load_store(&store_path)?;
-
-    for tag in &store.tags {
-        if tag.kind == TagKind::Comment {
-            continue;
-        }
-        match locate_tag(&ws, tag) {
-            Ok(loc) => {
-                let s_line = loc.start_line.unwrap_or(1);
-                let s_col = loc.start_column.unwrap_or(1);
-                let e_line = loc.end_line.unwrap_or(s_line).max(s_line);
-                let e_col = loc.end_column.unwrap_or(s_col);
-                let severity = if loc.fallback_used { "warning" } else { "info" };
-                let title = sanitize_single_line(&tag.title);
-                let suffix = if loc.fallback_used {
-                    " (snippet drifted)"
-                } else {
-                    ""
-                };
-                println!(
-                    "{}:{}:{}-{}:{}: {}: [{}] {}{}",
-                    loc.relative_path,
-                    s_line,
-                    s_col,
-                    e_line,
-                    e_col,
-                    severity,
-                    tag.kind.badge(),
-                    title,
-                    suffix
-                );
-            }
-            Err(err) => {
-                if let Some(rel) = tag.relative_path.as_deref() {
-                    let s_line = tag.start_line.unwrap_or(1);
-                    println!(
-                        "{}:{}:1-{}:1: warning: [{}] {} ({})",
-                        rel,
-                        s_line,
-                        s_line,
-                        tag.kind.badge(),
-                        sanitize_single_line(&tag.title),
-                        err
-                    );
-                }
-            }
-        }
-    }
-    Ok(())
-}
-
 fn cmd_jump(flags: &Flags) -> Result<(), String> {
     let ws = flags.workspace();
     let mode = flags.storage_mode()?;
@@ -699,7 +643,6 @@ Subcommands:
   add-global     --workspace DIR [--file PATH] [--start-line N] [--end-line N] [--title TEXT] [--snippet TEXT]
   add-comment    --workspace DIR --title TEXT
   list-choices   --workspace DIR [--storage workspace|local]
-  list-problems  --workspace DIR [--storage workspace|local]
   jump           --workspace DIR --id ID [--winc-bin PATH] [--dry-run]
   copy-link      --workspace DIR --file PATH [--start-line N] [--end-line N] [--format path-line|markdown|winc-uri|snippet]
   copy-tag-link  --workspace DIR --id ID [--format path-line|markdown|winc-uri|snippet]

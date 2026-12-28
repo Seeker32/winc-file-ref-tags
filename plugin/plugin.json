@@ -17,18 +17,6 @@
   "main": {
     "command": "${plugin:dir}/bin/winc-file-ref-tags"
   },
-  "problemPatterns": {
-    "refTag": {
-      "regexp": "^(.+?):(\\d+):(\\d+)-(\\d+):(\\d+):\\s*(info|warning|error):\\s*(.+)$",
-      "file": 1,
-      "line": 2,
-      "column": 3,
-      "endLine": 4,
-      "endColumn": 5,
-      "severity": 6,
-      "message": 7
-    }
-  },
   "contributes": {
     "pages": [
       {
@@ -338,21 +326,6 @@
         "confirm": "%confirm.delete%"
       },
       {
-        "id": "list-problems",
-        "title": "%command.listProblems%",
-        "command": "${plugin:dir}/bin/winc-file-ref-tags",
-        "args": [
-          "list-problems",
-          "--workspace",
-          "${project:root}",
-          "--storage",
-          "${setting:storageMode}"
-        ],
-        "shell": false,
-        "in": "background",
-        "problemPattern": "refTag"
-      },
-      {
         "id": "open-storage",
         "title": "%command.openStorage%",
         "command": "${plugin:dir}/bin/winc-file-ref-tags",
@@ -468,11 +441,6 @@
         "command": "open-tui",
         "where": ["editor", "project"],
         "icon": "winc:terminal"
-      },
-      {
-        "command": "list-problems",
-        "where": ["editor", "project"],
-        "icon": "winc:layers"
       }
     ],
     "buttons": [
@@ -505,12 +473,6 @@
         "where": "toolbar",
         "title": "%button.copyLink%",
         "icon": "winc:link"
-      },
-      {
-        "command": "list-problems",
-        "where": "toolbar",
-        "title": "%button.problems%",
-        "icon": "winc:layers"
       }
     ],
     "keybindings": [

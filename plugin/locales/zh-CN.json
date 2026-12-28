@@ -31,7 +31,6 @@
   "command.moveUp": "Ref Tags: 上移标签",
   "command.moveDown": "Ref Tags: 下移标签",
   "command.deleteTag": "Ref Tags: 删除标签",
-  "command.listProblems": "Ref Tags: 同步标签到 Problems 面板",
   "command.openStorage": "Ref Tags: 打开存储文件",
   "command.openTui": "Ref Tags: 打开交互面板 (TUI)",
   "confirm.delete": "确定删除选中的引用标签吗？",
@@ -57,6 +56,5 @@
   "button.openBoard": "打开引用标签页",
   "button.openTui": "终端面板",
   "button.addSnippet": "添加引用",
-  "button.problems": "标签→问题面板",
   "button.copyLink": "复制引用链接"
 }
