@@ -48,10 +48,5 @@
   "btn.copyTagLink": "复制",
   "btn.jump": "跳转",
   "menu.openSidebar": "打开引用标签侧边栏",
-  "menu.manageTags": "快速管理引用标签（弹窗）",
-  "button.statusBar": "引用标签",
-  "button.openSidebar": "引用侧栏",
-  "button.openTui": "终端面板",
-  "button.addSnippet": "添加引用",
-  "button.copyLink": "复制引用链接"
+  "menu.manageTags": "快速管理引用标签（弹窗）"
 }

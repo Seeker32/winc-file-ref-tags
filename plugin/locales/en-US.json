@@ -48,10 +48,5 @@
   "btn.copyTagLink": "Copy",
   "btn.jump": "Jump",
   "menu.openSidebar": "Open File Ref Tags Sidebar",
-  "menu.manageTags": "Manage File Ref Tags (Dialog)",
-  "button.statusBar": "Ref Tags",
-  "button.openSidebar": "Ref Tags",
-  "button.openTui": "Terminal Panel",
-  "button.addSnippet": "Add Ref",
-  "button.copyLink": "Copy Ref Link"
+  "menu.manageTags": "Manage File Ref Tags (Dialog)"
 }

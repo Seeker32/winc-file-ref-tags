@@ -431,32 +431,6 @@
         "icon": "winc:terminal"
       }
     ],
-    "buttons": [
-      {
-        "command": "page:local.file-ref-tags.sidebar",
-        "where": "statusBar",
-        "title": "%button.statusBar%",
-        "icon": "winc:tag"
-      },
-      {
-        "command": "page:local.file-ref-tags.sidebar",
-        "where": "toolbar",
-        "title": "%button.openSidebar%",
-        "icon": "winc:tag"
-      },
-      {
-        "command": "add-file-snippet",
-        "where": "toolbar",
-        "title": "%button.addSnippet%",
-        "icon": "winc:file-code"
-      },
-      {
-        "command": "copy-link",
-        "where": "toolbar",
-        "title": "%button.copyLink%",
-        "icon": "winc:link"
-      }
-    ],
     "keybindings": [
       {
         "key": "cmd+shift+alt+p",
