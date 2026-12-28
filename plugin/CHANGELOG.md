@@ -1,12 +1,20 @@
 # Changelog
 
+## 0.3.1
+
+- Streamlined UI entries around the native sidebar view:
+  - Removed the legacy manager dialog (`Manage File Ref Tags (Dialog)`), its `Cmd+Shift+Alt+T` / `Ctrl+Shift+Alt+T` shortcut, and dialog-only dropdown commands.
+  - Removed redundant right-click menu items (`Open Panel (TUI)`, `Open Sidebar`) so context menus stay focused on the 5 core add/copy actions.
+  - Removed redundant toolbar and status bar buttons, standalone tab page, and legacy Problems panel sync command.
+- Fixed wide-sidebar `tree` / search input alignment and button label visibility in the native sidebar view.
+- Fixed macOS arm64 binary rebuilds via atomic file replacement in `scripts/build.sh`.
+
 ## 0.3.0
 
 - Upgraded to **Winc 0.4.0 Code Plugin (`type: "code"`)** with native `contributes.pages`:
   - Added dedicated **Sidebar** view (`where: "sidebar"`, `Cmd+Shift+Alt+P` / `Ctrl+Shift+Alt+P`).
   - Implemented Rust `serve` JSON-RPC 2.0 server (`Content-Length` framed) driving native Winc `tree`, `input`, `button`, `box`, and syntax-highlighted `code` preview nodes with live badge updates (`winc/setBadge`) and automatic background file-change refresh.
   - Full bilingual (`zh-CN` / `en-US`) UI following Winc's active locale.
-- Streamlined plugin menus, commands, and shortcuts around the native sidebar view; removed the legacy manager dialog, TUI menu entry, toolbar/status bar buttons, and Problems panel sync workaround.
 
 ## 0.2.0
 

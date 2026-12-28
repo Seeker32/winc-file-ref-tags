@@ -13,7 +13,7 @@ Winc 0.4+ 编辑器的代码引用书签与防漂移精准跳转插件，支持�
 ```
 
 1. **开发模式加载（推荐）**：在 Winc 中打开 `Settings → Plugins → Add Plugin → Load Development Plugin`，选择本仓库的 `plugin/` 目录（如已加载旧版，重新加载/重启 Winc 即可生效）。
-2. **离线包安装**：安装打包产物 `dist/local.file-ref-tags-0.3.0.zip`。
+2. **离线包安装**：安装打包产物 `dist/local.file-ref-tags-0.3.1.zip`。
 
 ## 常用快捷键（macOS / Windows & Linux）
 
