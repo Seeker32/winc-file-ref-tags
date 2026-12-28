@@ -1,19 +1,22 @@
 {
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "manifestVersion": 1,
-  "type": "declarative",
+  "type": "code",
   "id": "local.file-ref-tags",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
-  "winc": ">=0.3.1030",
+  "winc": ">=0.4.0",
   "permissions": [
     {
       "kind": "process",
       "command": "${plugin:dir}/bin/winc-file-ref-tags"
     }
   ],
+  "main": {
+    "command": "${plugin:dir}/bin/winc-file-ref-tags serve"
+  },
   "problemPatterns": {
     "refTag": {
       "regexp": "^(.+?):(\\d+):(\\d+)-(\\d+):(\\d+):\\s*(info|warning|error):\\s*(.+)$",
@@ -27,6 +30,20 @@
     }
   },
   "contributes": {
+    "pages": [
+      {
+        "id": "sidebar",
+        "title": "%page.sidebar.title%",
+        "where": "sidebar",
+        "icon": "winc:tag"
+      },
+      {
+        "id": "board",
+        "title": "%page.board.title%",
+        "where": "tab",
+        "icon": "winc:tag"
+      }
+    ],
     "settings": [
       {
         "key": "storageMode",
@@ -430,15 +447,27 @@
         "icon": "winc:link"
       },
       {
-        "command": "open-tui",
+        "command": "page:local.file-ref-tags.sidebar",
         "where": ["editor", "project"],
-        "icon": "winc:terminal"
+        "title": "%menu.openSidebar%",
+        "icon": "winc:tag"
+      },
+      {
+        "command": "page:local.file-ref-tags.board",
+        "where": ["editor", "project"],
+        "title": "%menu.openBoard%",
+        "icon": "winc:layers"
       },
       {
         "command": "dialog:local.file-ref-tags.manager",
         "where": ["editor", "project"],
         "title": "%menu.manageTags%",
         "icon": "winc:list"
+      },
+      {
+        "command": "open-tui",
+        "where": ["editor", "project"],
+        "icon": "winc:terminal"
       },
       {
         "command": "list-problems",
@@ -448,22 +477,28 @@
     ],
     "buttons": [
       {
-        "command": "dialog:local.file-ref-tags.manager",
+        "command": "page:local.file-ref-tags.sidebar",
         "where": "statusBar",
         "title": "%button.statusBar%",
         "icon": "winc:tag"
       },
       {
-        "command": "open-tui",
+        "command": "page:local.file-ref-tags.board",
+        "where": "tabBar",
+        "title": "%button.openBoard%",
+        "icon": "winc:tag"
+      },
+      {
+        "command": "page:local.file-ref-tags.sidebar",
         "where": "toolbar",
-        "title": "%button.openTui%",
-        "icon": "winc:terminal"
+        "title": "%button.openSidebar%",
+        "icon": "winc:tag"
       },
       {
         "command": "add-file-snippet",
         "where": "toolbar",
         "title": "%button.addSnippet%",
-        "icon": "winc:tag"
+        "icon": "winc:file-code"
       },
       {
         "command": "copy-link",
@@ -479,6 +514,26 @@
       }
     ],
     "keybindings": [
+      {
+        "key": "cmd+shift+alt+p",
+        "command": "page:local.file-ref-tags.sidebar",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+p",
+        "command": "page:local.file-ref-tags.sidebar",
+        "platforms": ["linux", "windows"]
+      },
+      {
+        "key": "cmd+shift+alt+b",
+        "command": "page:local.file-ref-tags.board",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+shift+alt+b",
+        "command": "page:local.file-ref-tags.board",
+        "platforms": ["linux", "windows"]
+      },
       {
         "key": "cmd+shift+alt+c",
         "command": "copy-link",
@@ -507,16 +562,6 @@
       {
         "key": "ctrl+shift+alt+t",
         "command": "dialog:local.file-ref-tags.manager",
-        "platforms": ["linux", "windows"]
-      },
-      {
-        "key": "cmd+shift+alt+p",
-        "command": "open-tui",
-        "platforms": ["macos"]
-      },
-      {
-        "key": "ctrl+shift+alt+p",
-        "command": "open-tui",
         "platforms": ["linux", "windows"]
       }
     ]
