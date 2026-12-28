@@ -386,3 +386,64 @@ fn local_storage_mode_isolates_from_workspace() {
     let _ = fs::remove_dir_all(&ws);
     let _ = fs::remove_dir_all(&local_dir);
 }
+
+#[test]
+fn serve_subcommand_speaks_winc_code_plugin_rpc() {
+    let ws = temp_dir("serve-rpc");
+    let sample = ws.join("lib.rs");
+    fs::write(&sample, "pub fn answer() -> i32 {\n    42\n}\n").unwrap();
+
+    // Seed one snippet tag via CLI
+    let out = run_cli(
+        &[
+            "add-snippet",
+            "--workspace",
+            ws.to_str().unwrap(),
+            "--file",
+            sample.to_str().unwrap(),
+            "--start-line",
+            "1",
+            "--end-line",
+            "3",
+            "--title",
+            "Answer fn",
+        ],
+        Some("pub fn answer() -> i32 {\n    42\n}"),
+        &[],
+    );
+    assert!(out.status.success());
+
+    let frame = |body: &str| format!("Content-Length: {}\r\n\r\n{}", body.len(), body);
+    let init_body = format!(
+        r#"{{"jsonrpc":"2.0","method":"winc/initialize","params":{{"locale":"en-US","workspace":"{}","settings":{{"storageMode":"workspace","defaultLinkFormat":"path-line"}}}}}}"#,
+        ws.to_string_lossy().replace('\\', "\\\\")
+    );
+    let open_sidebar =
+        r#"{"jsonrpc":"2.0","method":"winc/pageOpened","params":{"page":"sidebar"}}"#;
+    let open_board = r#"{"jsonrpc":"2.0","method":"winc/pageOpened","params":{"page":"board"}}"#;
+    let exit_msg = r#"{"jsonrpc":"2.0","method":"winc/exit"}"#;
+    let input = format!(
+        "{}{}{}{}",
+        frame(&init_body),
+        frame(open_sidebar),
+        frame(open_board),
+        frame(exit_msg)
+    );
+
+    let out = run_cli(&["serve", "--dry-run"], Some(&input), &[]);
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("Content-Length:"));
+    assert!(stdout.contains(r#""method":"winc/render""#));
+    assert!(stdout.contains(r#""page":"sidebar""#));
+    assert!(stdout.contains(r#""page":"board""#));
+    assert!(stdout.contains(r#""type":"tree""#));
+    assert!(stdout.contains("Answer fn"));
+    assert!(stdout.contains(r#""method":"winc/setBadge""#));
+
+    let _ = fs::remove_dir_all(&ws);
+}

@@ -1,4 +1,7 @@
 use crate::model::{RefTag, TagKind, sanitize_single_line, truncate_chars};
+use std::io::Write;
+use std::path::Path;
+use std::process::{Command, Stdio};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkFormat {
@@ -140,6 +143,84 @@ fn percent_encode_query(val: &str) -> String {
         }
     }
     out
+}
+
+/// Copies `text` to the system clipboard using platform-native utilities.
+pub fn copy_to_clipboard(text: &str) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let candidates: &[(&str, &[&str])] = &[("pbcopy", &[])];
+
+    #[cfg(target_os = "windows")]
+    let candidates: &[(&str, &[&str])] = &[("clip", &[])];
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let candidates: &[(&str, &[&str])] = &[
+        ("wl-copy", &[]),
+        ("xclip", &["-selection", "clipboard"]),
+        ("xsel", &["--clipboard", "--input"]),
+    ];
+
+    let mut last_err = "no clipboard tool found".to_string();
+    for (bin, args) in candidates {
+        match Command::new(bin)
+            .args(*args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        {
+            Ok(mut child) => {
+                if let Some(stdin) = child.stdin.as_mut() {
+                    let _ = stdin.write_all(text.as_bytes());
+                }
+                if let Ok(status) = child.wait() {
+                    if status.success() {
+                        return Ok(());
+                    }
+                    last_err = format!("{bin} exited with {status}");
+                }
+            }
+            Err(e) => last_err = e.to_string(),
+        }
+    }
+    Err(last_err)
+}
+
+/// Best-effort syntax language identifier from a file path for Winc `code` nodes.
+pub fn language_from_path(path: &str) -> &'static str {
+    let ext = Path::new(path)
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_ascii_lowercase());
+    match ext.as_deref() {
+        Some("rs") => "rust",
+        Some("ts" | "mts" | "cts") => "typescript",
+        Some("tsx") => "tsx",
+        Some("js" | "mjs" | "cjs") => "javascript",
+        Some("jsx") => "jsx",
+        Some("py" | "pyi") => "python",
+        Some("go") => "go",
+        Some("java") => "java",
+        Some("kt" | "kts") => "kotlin",
+        Some("swift") => "swift",
+        Some("c" | "h") => "c",
+        Some("cc" | "cpp" | "cxx" | "hpp" | "hxx") => "cpp",
+        Some("cs") => "csharp",
+        Some("rb") => "ruby",
+        Some("php") => "php",
+        Some("sh" | "bash" | "zsh") => "bash",
+        Some("json" | "jsonc") => "json",
+        Some("toml") => "toml",
+        Some("yml" | "yaml") => "yaml",
+        Some("md" | "markdown") => "markdown",
+        Some("html" | "htm") => "html",
+        Some("css" | "scss") => "css",
+        Some("sql") => "sql",
+        Some("xml" | "svg" | "plist") => "xml",
+        Some("lua") => "lua",
+        Some("zig") => "zig",
+        _ => "text",
+    }
 }
 
 #[cfg(test)]

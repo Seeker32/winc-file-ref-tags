@@ -3,6 +3,7 @@ mod jump;
 mod link;
 mod locator;
 mod model;
+mod serve;
 mod storage;
 mod tui;
 
@@ -62,6 +63,7 @@ fn run() -> Result<(), String> {
         "open-storage" => cmd_open_storage(&parsed),
         "storage-path" => cmd_storage_path(&parsed),
         "tui" => cmd_tui(&parsed),
+        "serve" => cmd_serve(&parsed),
         other => Err(format!("unknown subcommand '{other}' (run with --help)")),
     }
 }
@@ -658,6 +660,20 @@ fn cmd_tui(flags: &Flags) -> Result<(), String> {
     })
 }
 
+fn cmd_serve(flags: &Flags) -> Result<(), String> {
+    let workspace = flags.get("workspace").map(PathBuf::from);
+    let storage_mode = flags.storage_mode()?;
+    let link_format = LinkFormat::from_str(flags.get("format").unwrap_or("path-line"))?;
+    let winc_bin = flags.get("winc-bin").map(ToString::to_string);
+    serve::run_serve(serve::ServeConfig {
+        workspace,
+        storage_mode,
+        link_format,
+        winc_bin,
+        dry_run: flags.flag("dry-run"),
+    })
+}
+
 fn print_help() {
     println!(
         "\
@@ -680,6 +696,7 @@ Subcommands:
   open-storage   --workspace DIR [--storage workspace|local] [--winc-bin PATH] [--dry-run]
   storage-path   --workspace DIR [--storage workspace|local]
   tui            --workspace DIR [--storage workspace|local] [--format path-line|markdown|winc-uri|snippet] [--winc-bin PATH]
+  serve          [--workspace DIR] [--storage workspace|local] [--format path-line|markdown|winc-uri|snippet] [--winc-bin PATH] [--dry-run]
 ",
         env!("CARGO_PKG_VERSION")
     );

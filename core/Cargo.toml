@@ -1,8 +1,8 @@
 [package]
 name = "winc-file-ref-tags"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
-description = "Core CLI engine for the Winc File Ref Tags plugin"
+description = "Core CLI and Winc 0.4.0 code plugin engine for File Ref Tags"
 license = "MIT"
 
 [[bin]]

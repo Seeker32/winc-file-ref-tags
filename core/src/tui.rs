@@ -1,5 +1,5 @@
 use crate::jump::open_in_winc;
-use crate::link::{LinkFormat, format_tag_link};
+use crate::link::{LinkFormat, copy_to_clipboard, format_tag_link};
 use crate::locator::locate_tag;
 use crate::model::{
     RefTag, TagKind, TagStore, generate_tag_id, now_iso8601_utc, sanitize_single_line,
@@ -23,9 +23,8 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, List, ListItem, ListState, Paragraph, Wrap};
 use ratatui::{Frame, Terminal};
 use std::fs;
-use std::io::{self, IsTerminal, Stdout, Write};
+use std::io::{self, IsTerminal, Stdout};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(200);
@@ -1129,46 +1128,6 @@ fn read_file_stamp(path: &Path) -> Option<FileStamp> {
         modified: meta.modified().ok(),
         len: meta.len(),
     })
-}
-
-fn copy_to_clipboard(text: &str) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
-    let candidates: &[(&str, &[&str])] = &[("pbcopy", &[])];
-
-    #[cfg(target_os = "windows")]
-    let candidates: &[(&str, &[&str])] = &[("clip", &[])];
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let candidates: &[(&str, &[&str])] = &[
-        ("wl-copy", &[]),
-        ("xclip", &["-selection", "clipboard"]),
-        ("xsel", &["--clipboard", "--input"]),
-    ];
-
-    let mut last_err = "no clipboard tool found".to_string();
-    for (bin, args) in candidates {
-        match Command::new(bin)
-            .args(*args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-        {
-            Ok(mut child) => {
-                if let Some(stdin) = child.stdin.as_mut() {
-                    let _ = stdin.write_all(text.as_bytes());
-                }
-                if let Ok(status) = child.wait() {
-                    if status.success() {
-                        return Ok(());
-                    }
-                    last_err = format!("{bin} exited with {status}");
-                }
-            }
-            Err(e) => last_err = e.to_string(),
-        }
-    }
-    Err(last_err)
 }
 
 struct TerminalGuard {
