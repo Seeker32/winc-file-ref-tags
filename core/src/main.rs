@@ -35,7 +35,20 @@ fn main() -> ExitCode {
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.is_empty() || matches!(args[0].as_str(), "-h" | "--help" | "help") {
+    if args.is_empty() {
+        if !io::stdin().is_terminal() {
+            return serve::run_serve(serve::ServeConfig {
+                workspace: None,
+                storage_mode: StorageMode::Workspace,
+                link_format: LinkFormat::PathLine,
+                winc_bin: None,
+                dry_run: false,
+            });
+        }
+        print_help();
+        return Ok(());
+    }
+    if matches!(args[0].as_str(), "-h" | "--help" | "help") {
         print_help();
         return Ok(());
     }

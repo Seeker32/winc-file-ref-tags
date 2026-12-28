@@ -445,5 +445,16 @@ fn serve_subcommand_speaks_winc_code_plugin_rpc() {
     assert!(stdout.contains("Answer fn"));
     assert!(stdout.contains(r#""method":"winc/setBadge""#));
 
+    // Also verify zero-arg piped invocation (used by Winc main.command) auto-enters serve mode.
+    let out_zero = run_cli(&[], Some(&input), &[]);
+    assert!(
+        out_zero.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out_zero.stderr)
+    );
+    let stdout_zero = String::from_utf8_lossy(&out_zero.stdout);
+    assert!(stdout_zero.contains(r#""method":"winc/render""#));
+    assert!(stdout_zero.contains("Answer fn"));
+
     let _ = fs::remove_dir_all(&ws);
 }

@@ -8,14 +8,9 @@
   "version": "0.3.0",
   "license": "MIT",
   "winc": ">=0.4.0",
-  "permissions": [
-    {
-      "kind": "process",
-      "command": "${plugin:dir}/bin/winc-file-ref-tags"
-    }
-  ],
+  "permissions": ["process"],
   "main": {
-    "command": "${plugin:dir}/bin/winc-file-ref-tags serve"
+    "command": "${plugin:dir}/bin/winc-file-ref-tags"
   },
   "problemPatterns": {
     "refTag": {
