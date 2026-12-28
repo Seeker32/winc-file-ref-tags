@@ -10,8 +10,14 @@ echo "==> Building winc-file-ref-tags (release)..."
 cargo build --release --manifest-path "$CORE_DIR/Cargo.toml"
 
 mkdir -p "$PLUGIN_DIR/bin"
-cp "$CORE_DIR/target/release/winc-file-ref-tags" "$PLUGIN_DIR/bin/winc-file-ref-tags"
-chmod +x "$PLUGIN_DIR/bin/winc-file-ref-tags"
+# Use a temp file + atomic mv so macOS arm64 gets a fresh inode and never
+# trips AMFI code-signature invalidation (SIGKILL / exit 137) when overwriting
+# a binary that Winc already mapped into memory.
+TMP_BIN="$PLUGIN_DIR/bin/.winc-file-ref-tags.tmp.$$"
+rm -f "$TMP_BIN"
+cp "$CORE_DIR/target/release/winc-file-ref-tags" "$TMP_BIN"
+chmod +x "$TMP_BIN"
+mv -f "$TMP_BIN" "$PLUGIN_DIR/bin/winc-file-ref-tags"
 
 echo "==> Running winc plugin check..."
 winc plugin check "$PLUGIN_DIR"
