@@ -8,7 +8,12 @@
   "version": "0.3.0",
   "license": "MIT",
   "winc": ">=0.4.0",
-  "permissions": ["process"],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/bin/winc-file-ref-tags"
+    }
+  ],
   "main": {
     "command": "${plugin:dir}/bin/winc-file-ref-tags"
   },
