@@ -1,5 +1,5 @@
 use crate::json::{self, JsonValue};
-use crate::jump::{format_winc_target, open_in_winc};
+use crate::jump::open_in_winc;
 use crate::link::{LinkFormat, copy_to_clipboard, format_tag_link, language_from_path};
 use crate::locator::locate_tag;
 use crate::model::{
@@ -710,38 +710,33 @@ impl<W: Write> ServeApp<W> {
                     let _ = self.save_current_store();
                 }
 
-                let target = if self.dry_run {
-                    format_winc_target(
-                        &loc.file_path,
-                        loc.start_line,
-                        loc.start_column,
-                        loc.end_line,
-                    )
-                } else {
-                    match open_in_winc(
+                if !self.dry_run {
+                    if let Err(err) = open_in_winc(
                         &loc.file_path,
                         loc.start_line,
                         loc.start_column,
                         loc.end_line,
                         self.winc_bin.as_deref(),
                     ) {
-                        Ok(t) => t,
-                        Err(err) => {
-                            self.status_note = Some(err.clone());
-                            self.send_notify(&err)?;
-                            return Ok(());
-                        }
+                        self.status_note = Some(err.clone());
+                        self.send_notify(&err)?;
+                        return Ok(());
                     }
-                };
+                }
 
+                let rel_display = match (loc.start_line, loc.end_line) {
+                    (Some(s), Some(e)) if e > s => format!("{}:{s}-{e}", loc.relative_path),
+                    (Some(s), _) => format!("{}:{s}", loc.relative_path),
+                    _ => loc.relative_path.clone(),
+                };
                 let msg = if let Some(note) = loc.note {
-                    let m = format!("Jumped to {target} ({note})");
+                    let m = format!("Jumped to {rel_display} ({note})");
                     self.send_notify(&m)?;
                     m
                 } else if self.locale_zh {
-                    format!("已跳转：{target}")
+                    format!("已跳转：{rel_display}")
                 } else {
-                    format!("Jumped to {target}")
+                    format!("Jumped to {rel_display}")
                 };
                 self.status_note = Some(msg);
             }
@@ -1097,8 +1092,8 @@ impl<W: Write> ServeApp<W> {
             false,
             true,
             false,
-            Some("winc:document"),
             None,
+            Some(labels.new_comment_label()),
         )];
         if self.active_file.is_some() {
             top_buttons.push(make_button(
@@ -1108,7 +1103,7 @@ impl<W: Write> ServeApp<W> {
                 true,
                 true,
                 false,
-                Some("winc:file-code"),
+                None,
                 None,
             ));
         }
@@ -1119,7 +1114,7 @@ impl<W: Write> ServeApp<W> {
             true,
             true,
             false,
-            Some("winc:list"),
+            None,
             Some(&self.store_path.display().to_string()),
         ));
         top_buttons.push(make_button(
@@ -1134,27 +1129,14 @@ impl<W: Write> ServeApp<W> {
         ));
         nodes.push(make_row(top_buttons, 6));
 
-        // Search input row
-        let mut search_row = vec![obj(vec![
+        // Full-width search input (top-level so it stretches cleanly to the content column width)
+        nodes.push(obj(vec![
             ("type", jstr("input")),
             ("id", jstr("search")),
             ("placeholder", jstr(labels.search_placeholder())),
             ("value", jstr(&self.filter)),
             ("submit", JsonValue::Bool(true)),
-        ])];
-        if !self.filter.is_empty() || self.kind_filter != KindFilter::All {
-            search_row.push(make_button(
-                "btn:clear_filter",
-                labels.clear(),
-                false,
-                true,
-                true,
-                false,
-                None,
-                None,
-            ));
-        }
-        nodes.push(make_row(search_row, 6));
+        ]));
 
         // Kind filter buttons
         let count_file = self
@@ -1225,13 +1207,25 @@ impl<W: Write> ServeApp<W> {
                 KindFilter::Comment,
             ),
         ];
-        let filter_buttons: Vec<JsonValue> = filter_specs
+        let mut filter_buttons: Vec<JsonValue> = filter_specs
             .into_iter()
             .map(|(id, text, kf)| {
                 let active = self.kind_filter == kf;
                 make_button(id, &text, active, !active, true, false, None, None)
             })
             .collect();
+        if !self.filter.is_empty() || self.kind_filter != KindFilter::All {
+            filter_buttons.push(make_button(
+                "btn:clear_filter",
+                labels.clear(),
+                false,
+                true,
+                true,
+                false,
+                None,
+                None,
+            ));
+        }
         nodes.push(make_row(filter_buttons, 4));
 
         // Inline editor / confirmation banner if active
@@ -1374,7 +1368,13 @@ impl<W: Write> ServeApp<W> {
             if let Some(ref sel) = self.selected_id {
                 tree_entries.push(("selected".to_string(), jstr(sel)));
             }
-            nodes.push(JsonValue::Object(tree_entries));
+            // Wrap tree in a column box so it stays aligned with the page content column
+            // instead of bleeding edge-to-edge when the sidebar is dragged wide.
+            nodes.push(obj(vec![
+                ("type", jstr("box")),
+                ("direction", jstr("column")),
+                ("children", JsonValue::Array(vec![JsonValue::Object(tree_entries)])),
+            ]));
         }
 
         // Selected tag details, actions, and syntax-highlighted code preview
@@ -1411,8 +1411,8 @@ impl<W: Write> ServeApp<W> {
                     false,
                     true,
                     !can_jump,
-                    Some("winc:link"),
                     None,
+                    Some(labels.preview_hint()),
                 ),
                 make_button(
                     "btn:copy_link",
@@ -1425,8 +1425,8 @@ impl<W: Write> ServeApp<W> {
                     true,
                     true,
                     false,
-                    Some("winc:copy"),
                     None,
+                    Some(labels.copy()),
                 ),
                 make_button(
                     "btn:move_up",
@@ -1928,12 +1928,17 @@ mod tests {
             .and_then(|p| p.get("nodes"))
             .and_then(JsonValue::as_array)
             .unwrap();
-        assert!(
-            nodes
-                .iter()
-                .any(|n| n.get("type").and_then(JsonValue::as_str) == Some("tree")),
-            "expected native tree node"
-        );
+        let has_tree = nodes.iter().any(|n| {
+            n.get("type").and_then(JsonValue::as_str) == Some("tree")
+                || n.get("children")
+                    .and_then(JsonValue::as_array)
+                    .map(|kids| {
+                        kids.iter()
+                            .any(|c| c.get("type").and_then(JsonValue::as_str) == Some("tree"))
+                    })
+                    .unwrap_or(false)
+        });
+        assert!(has_tree, "expected native tree node");
         assert!(
             nodes
                 .iter()
