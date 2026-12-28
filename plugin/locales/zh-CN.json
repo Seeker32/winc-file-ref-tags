@@ -1,8 +1,7 @@
 {
   "plugin.name": "File Ref Tags",
-  "plugin.description": "代码引用书签与防漂移精准跳转管理插件，支持 Winc 0.4 原生侧边栏与独立标签页。",
+  "plugin.description": "代码引用书签与防漂移精准跳转管理插件，支持 Winc 0.4 原生侧边栏。",
   "page.sidebar.title": "引用标签",
-  "page.board.title": "代码引用标签",
   "setting.storageMode.title": "存储模式",
   "setting.storageMode.description": "选择将标签保存在工作区（.winc/file-ref-tags.json）或本机私有配置目录。",
   "setting.storageMode.workspace": "工作区共享（.winc/file-ref-tags.json）",
@@ -49,11 +48,9 @@
   "btn.copyTagLink": "复制",
   "btn.jump": "跳转",
   "menu.openSidebar": "打开引用标签侧边栏",
-  "menu.openBoard": "打开引用标签独立页面",
   "menu.manageTags": "快速管理引用标签（弹窗）",
   "button.statusBar": "引用标签",
   "button.openSidebar": "引用侧栏",
-  "button.openBoard": "打开引用标签页",
   "button.openTui": "终端面板",
   "button.addSnippet": "添加引用",
   "button.copyLink": "复制引用链接"

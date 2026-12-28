@@ -21,8 +21,7 @@ use std::thread;
 use std::time::{Duration, SystemTime};
 
 const WATCH_POLL_INTERVAL: Duration = Duration::from_millis(400);
-const SIDEBAR_PREVIEW_MAX_LINES: usize = 8;
-const BOARD_PREVIEW_MAX_LINES: usize = 18;
+const PREVIEW_MAX_LINES: usize = 10;
 
 pub struct ServeConfig {
     pub workspace: Option<PathBuf>,
@@ -73,14 +72,6 @@ struct Labels {
 }
 
 impl Labels {
-    fn heading(self) -> &'static str {
-        if self.zh {
-            "代码引用标签"
-        } else {
-            "File Ref Tags"
-        }
-    }
-
     fn search_placeholder(self) -> &'static str {
         if self.zh {
             "搜索标题、文件路径或代码片段…"
@@ -991,8 +982,7 @@ impl<W: Write> ServeApp<W> {
     }
 
     fn render_page(&mut self, page: &str) -> Result<(), String> {
-        let is_sidebar = page == "sidebar";
-        let nodes = self.build_page_nodes(is_sidebar);
+        let nodes = self.build_page_nodes();
         self.send_notification(
             "winc/render",
             obj(vec![
@@ -1037,7 +1027,7 @@ impl<W: Write> ServeApp<W> {
         write_rpc_message(&mut self.writer, &payload)
     }
 
-    fn build_page_nodes(&self, is_sidebar: bool) -> Vec<JsonValue> {
+    fn build_page_nodes(&self) -> Vec<JsonValue> {
         let labels = self.labels();
         let mut nodes = Vec::new();
         let filtered = self.filtered_indices();
@@ -1065,13 +1055,6 @@ impl<W: Write> ServeApp<W> {
                 }
             }
         };
-
-        if !is_sidebar {
-            nodes.push(obj(vec![
-                ("type", jstr("heading")),
-                ("text", jstr(labels.heading())),
-            ]));
-        }
 
         let summary = if self.filter.trim().is_empty() && self.kind_filter == KindFilter::All {
             format!("{ws_name} • {total} • {mode_str}")
@@ -1416,11 +1399,7 @@ impl<W: Write> ServeApp<W> {
                 ),
                 make_button(
                     "btn:copy_link",
-                    if is_sidebar {
-                        labels.copy_short()
-                    } else {
-                        labels.copy()
-                    },
+                    labels.copy_short(),
                     false,
                     true,
                     true,
@@ -1472,12 +1451,8 @@ impl<W: Write> ServeApp<W> {
             nodes.push(make_row(actions, 4));
 
             // Code / Comment preview
-            let max_lines = if is_sidebar {
-                SIDEBAR_PREVIEW_MAX_LINES
-            } else {
-                BOARD_PREVIEW_MAX_LINES
-            };
-            if let Some((lang, code_text, note)) = build_code_preview(&self.workspace, tag, max_lines)
+            if let Some((lang, code_text, note)) =
+                build_code_preview(&self.workspace, tag, PREVIEW_MAX_LINES)
             {
                 if let Some(note_str) = note {
                     nodes.push(obj(vec![
@@ -1858,7 +1833,7 @@ mod tests {
     }
 
     #[test]
-    fn rpc_lifecycle_renders_sidebar_and_board_and_handles_crud_and_jump() {
+    fn rpc_lifecycle_renders_sidebar_and_handles_crud_and_jump() {
         let ws = temp_ws("lifecycle");
         let src = ws.join("main.rs");
         fs::write(&src, "fn alpha() {\n    println!(\"hi\");\n}\n").unwrap();

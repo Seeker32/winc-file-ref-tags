@@ -1,8 +1,7 @@
 {
   "plugin.name": "File Ref Tags",
-  "plugin.description": "Manage code references, snippets, and comments with native Winc 0.4 sidebar and standalone tab pages.",
+  "plugin.description": "Manage code references, snippets, and comments with a native Winc 0.4 sidebar view.",
   "page.sidebar.title": "Ref Tags",
-  "page.board.title": "File Ref Tags",
   "setting.storageMode.title": "Storage Mode",
   "setting.storageMode.description": "Store tags inside the workspace (.winc/file-ref-tags.json) or in a private per-project local directory.",
   "setting.storageMode.workspace": "Workspace (.winc/file-ref-tags.json)",
@@ -49,11 +48,9 @@
   "btn.copyTagLink": "Copy",
   "btn.jump": "Jump",
   "menu.openSidebar": "Open File Ref Tags Sidebar",
-  "menu.openBoard": "Open File Ref Tags Page",
   "menu.manageTags": "Manage File Ref Tags (Dialog)",
   "button.statusBar": "Ref Tags",
   "button.openSidebar": "Ref Tags",
-  "button.openBoard": "Open Ref Tags Page",
   "button.openTui": "Terminal Panel",
   "button.addSnippet": "Add Ref",
   "button.copyLink": "Copy Ref Link"

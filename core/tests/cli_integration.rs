@@ -409,15 +409,8 @@ fn serve_subcommand_speaks_winc_code_plugin_rpc() {
     );
     let open_sidebar =
         r#"{"jsonrpc":"2.0","method":"winc/pageOpened","params":{"page":"sidebar"}}"#;
-    let open_board = r#"{"jsonrpc":"2.0","method":"winc/pageOpened","params":{"page":"board"}}"#;
     let exit_msg = r#"{"jsonrpc":"2.0","method":"winc/exit"}"#;
-    let input = format!(
-        "{}{}{}{}",
-        frame(&init_body),
-        frame(open_sidebar),
-        frame(open_board),
-        frame(exit_msg)
-    );
+    let input = format!("{}{}{}", frame(&init_body), frame(open_sidebar), frame(exit_msg));
 
     let out = run_cli(&["serve", "--dry-run"], Some(&input), &[]);
     assert!(
@@ -429,7 +422,6 @@ fn serve_subcommand_speaks_winc_code_plugin_rpc() {
     assert!(stdout.contains("Content-Length:"));
     assert!(stdout.contains(r#""method":"winc/render""#));
     assert!(stdout.contains(r#""page":"sidebar""#));
-    assert!(stdout.contains(r#""page":"board""#));
     assert!(stdout.contains(r#""type":"tree""#));
     assert!(stdout.contains("Answer fn"));
     assert!(stdout.contains(r#""method":"winc/setBadge""#));

@@ -24,12 +24,6 @@
         "title": "%page.sidebar.title%",
         "where": "sidebar",
         "icon": "winc:tag"
-      },
-      {
-        "id": "board",
-        "title": "%page.board.title%",
-        "where": "tab",
-        "icon": "winc:tag"
       }
     ],
     "settings": [
@@ -426,12 +420,6 @@
         "icon": "winc:tag"
       },
       {
-        "command": "page:local.file-ref-tags.board",
-        "where": ["editor", "project"],
-        "title": "%menu.openBoard%",
-        "icon": "winc:layers"
-      },
-      {
         "command": "dialog:local.file-ref-tags.manager",
         "where": ["editor", "project"],
         "title": "%menu.manageTags%",
@@ -448,12 +436,6 @@
         "command": "page:local.file-ref-tags.sidebar",
         "where": "statusBar",
         "title": "%button.statusBar%",
-        "icon": "winc:tag"
-      },
-      {
-        "command": "page:local.file-ref-tags.board",
-        "where": "tabBar",
-        "title": "%button.openBoard%",
         "icon": "winc:tag"
       },
       {
@@ -484,16 +466,6 @@
       {
         "key": "ctrl+shift+alt+p",
         "command": "page:local.file-ref-tags.sidebar",
-        "platforms": ["linux", "windows"]
-      },
-      {
-        "key": "cmd+shift+alt+b",
-        "command": "page:local.file-ref-tags.board",
-        "platforms": ["macos"]
-      },
-      {
-        "key": "ctrl+shift+alt+b",
-        "command": "page:local.file-ref-tags.board",
         "platforms": ["linux", "windows"]
       },
       {

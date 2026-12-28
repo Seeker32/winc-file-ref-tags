@@ -3,7 +3,7 @@
 ## 0.3.0
 
 - Upgraded to **Winc 0.4.0 Code Plugin (`type: "code"`)** with native `contributes.pages`:
-  - Added dedicated **Sidebar** view (`where: "sidebar"`, `Cmd+Shift+Alt+P` / `Ctrl+Shift+Alt+P`) and **Standalone Tab Page** (`where: "tab"`, `Cmd+Shift+Alt+B` / `Ctrl+Shift+Alt+B` and Tab Bar button).
+  - Added dedicated **Sidebar** view (`where: "sidebar"`, `Cmd+Shift+Alt+P` / `Ctrl+Shift+Alt+P`).
   - Implemented Rust `serve` JSON-RPC 2.0 server (`Content-Length` framed) driving native Winc `tree`, `input`, `button`, `box`, and syntax-highlighted `code` preview nodes with live badge updates (`winc/setBadge`) and automatic background file-change refresh.
   - Full bilingual (`zh-CN` / `en-US`) UI following Winc's active locale.
 - Retained CLI commands, context menus, clipboard link copying, quick dialog, and terminal TUI panel; removed the legacy Problems panel sync workaround now superseded by native pages.
