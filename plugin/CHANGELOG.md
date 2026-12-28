@@ -6,7 +6,7 @@
   - Added dedicated **Sidebar** view (`where: "sidebar"`, `Cmd+Shift+Alt+P` / `Ctrl+Shift+Alt+P`).
   - Implemented Rust `serve` JSON-RPC 2.0 server (`Content-Length` framed) driving native Winc `tree`, `input`, `button`, `box`, and syntax-highlighted `code` preview nodes with live badge updates (`winc/setBadge`) and automatic background file-change refresh.
   - Full bilingual (`zh-CN` / `en-US`) UI following Winc's active locale.
-- Retained CLI commands, context menus, clipboard link copying, quick dialog, and terminal TUI panel; removed the legacy Problems panel sync workaround now superseded by native pages.
+- Streamlined plugin menus, commands, and shortcuts around the native sidebar view; removed the legacy manager dialog, TUI menu entry, toolbar/status bar buttons, and Problems panel sync workaround.
 
 ## 0.2.0
 
